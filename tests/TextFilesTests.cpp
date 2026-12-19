@@ -35,6 +35,19 @@ int main() {
     ok = ok && check(!minigit::writeText(blocked, "x", blockedError), "writing under a file should fail");
     ok = ok && check(!blockedError.empty(), "failure should explain why");
 
+    // Issue 4: read back exactly what writeText wrote.
+    std::string readBack;
+    std::string readError;
+    ok = ok && check(minigit::readText(file, readBack, readError), "readText should succeed: " + readError);
+    ok = ok && check(readBack == "hello minigit\n", "readText should return the exact contents");
+
+    // Issue 4: a missing file is reported without crashing.
+    std::string missingText = "unchanged";
+    std::string missingError;
+    ok = ok && check(!minigit::readText(temp / "missing.txt", missingText, missingError), "missing file should fail");
+    ok = ok && check(!missingError.empty(), "missing file should give a reason");
+    ok = ok && check(missingText == "unchanged", "text should not change on failure");
+
     fs::remove_all(temp);
     ok = ok && check(!fs::exists(temp), "temporary folder should be cleaned up");
 
