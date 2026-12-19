@@ -22,6 +22,21 @@ int main() {
                "metadataDirectory should append .minigit to the root path")) {
         return 1;
     }
+    // Issue 1: metadataDirectory works for ordinary and nested roots.
+    if (!check(minigit::metadataDirectory("project") == std::filesystem::path("project") / ".minigit",
+               "ordinary root should end in .minigit")) {
+        return 1;
+    }
+    const std::filesystem::path nested = std::filesystem::path("work") / "team" / "minigit";
+    if (!check(minigit::metadataDirectory(nested) == nested / ".minigit",
+               "nested root should keep every folder and add .minigit")) {
+        return 1;
+    }
+    if (!check(minigit::metadataDirectory(nested).filename() == ".minigit",
+               "last part of the path should be .minigit")) {
+        return 1;
+    }
+
     std::cout << "PathLab smoke check passed\n";
     return 0;
 }
