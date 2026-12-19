@@ -37,6 +37,16 @@ int main() {
         return 1;
     }
 
+    // Issue 2: headFile is HEAD inside .minigit, for ordinary and nested roots.
+    if (!check(minigit::headFile("project") == std::filesystem::path("project") / ".minigit" / "HEAD",
+               "headFile should be project/.minigit/HEAD")) {
+        return 1;
+    }
+    if (!check(minigit::headFile(nested) == minigit::metadataDirectory(nested) / "HEAD",
+               "headFile should reuse metadataDirectory for a nested root")) {
+        return 1;
+    }
+
     std::cout << "PathLab smoke check passed\n";
     return 0;
 }
